@@ -1,33 +1,29 @@
 # n.js
 
-**A minimal, complete TypeScript generalization of [three.js](https://github.com/mrdoob/three.js/) to arbitrary dimensionality $N$.**
+A zero-dependency TypeScript library for building, lighting, slicing, and rendering geometric objects in arbitrary dimensions ($N = 2, 3, 4, \dots$), using a [`three.js`](https://github.com/mrdoob/three.js/)-style scene graph.
 
-`n.js` lets you construct, transform, light, slice, and render geometric objects in $\mathbb{R}^N$ ($N = 2, 3, 4, 5, 6, \dots$) using familiar `three.js`-style scene-graph ergonomics, backed by exact $N$-dimensional linear algebra and Geometric Algebra rotors — with **zero runtime dependencies**.
+**[Interactive Playground](https://pszemraj.github.io/n.js/)** (2D–20D polytopes, live plane rotation, hyperplane slicing, WebGL2 & Canvas 2D)
 
----
+![n.js 4D Tesseract rendered in the interactive playground with ana/kata depth cueing](./docs/playground-4d.png)
 
-## Core Concepts: `three.js` → `n.js`
+## Install
 
-| `three.js` (3D) | `n.js` ($N$-D) | Mathematical Generalization |
-|---|---|---|
-| `Vector3` | `VectorN` | Arbitrary-dimension `Float64Array` vector + $(N-1)$-ary generalized cross product |
-| `Matrix4` | `MatrixN` | Column-major $(N+1)\times(N+1)$ homogeneous transforms, Gram-Schmidt `lookAt`, `exp`/`logSO` |
-| `Euler` | `PlaneRotationSet` | Rotations across all $\binom{N}{2}$ coordinate planes `(i, j)` (`XY`, `XZ`, `XW`, `ZW`, …) |
-| `Quaternion` | `RotorN` | Exact Geometric Algebra rotors in $\mathrm{Cl}^+(N, 0)$ for $N \le 8$ (+ $O(N^2)$ $SO(N)$ fallback for $N > 8$) with geodesic `slerp` |
-| `Plane` | `Hyperplane` | $(N-1)$-D hyperplane $n \cdot x + d = 0$ with intrinsic orthonormal basis |
-| `Box3` / `Sphere` | `BoxN` / `SphereN` | Axis-aligned bounding hyperbox & bounding hypersphere |
-| `Object3D` / `Scene` | `ObjectND` / `Scene` | Hierarchical $N$-D scene graph with `rotateOnPlane(i, j, angle)` |
-| `PerspectiveCamera` | `PerspectiveCameraND` | Chained recursive perspective projection $\mathbb{R}^N \to \mathbb{R}^{N-1} \to \dots \to \mathbb{R}^3 \to \mathbb{R}^2$ (reduces identically to OpenGL/three.js in 3D) |
-| `OrthographicCamera` | `OrthographicCameraND` | Arbitrary-dimensional orthographic camera with higher-D depth cueing |
-| `BufferGeometry` | `BufferGeometry` | $N$-D vertex positions, 1-skeleton edges, triangulated 2-faces, and optional $k$-simplex cells |
-| `MeshLambertMaterial` | `MeshLambertMaterial` | True $N$-D diffuse shading via explicit $N$-D normals or $SO(N)$-invariant tangent-orthogonal projection $\|\hat{L}_\perp\|$ + ana/kata depth cueing |
-| — | `HyperplaneSlicer` | Exact hyperplane cross-sections of tetrahedra, $k$-simplices (Kuhn triangulation), triangles, and edges — embedded in $\mathbb{R}^N$ or reduced to $\mathbb{R}^{N-1}$ |
-| `WebGLRenderer` | `WebGLRenderer` & `CanvasRenderer` | Pluggable WebGL2 (depth buffer + alpha passes + round point sprites) and zero-dependency Canvas 2D painter's-algorithm renderer |
-| `OrbitControls` | `OrbitControlsND` | Interactive drag for primary planes + `Shift`-drag for higher-dimensional planes (`XW`, `YW`, …) |
+`n.js` is distributed via GitHub Releases (not yet published to the npm registry):
 
----
+```bash
+# Install from a downloaded GitHub Release tarball
+npm install ./n.js-0.1.0.tgz
+
+# Or clone and launch the interactive playground locally
+git clone https://github.com/pszemraj/n.js.git
+cd n.js
+npm install
+npm run dev
+```
 
 ## Quick Start
+
+Render a rotating 4D tesseract with diffuse lighting and higher-dimensional depth coloring (change `4` to `5` or `6` for a penteract or hexeract):
 
 ```ts
 import {
@@ -44,83 +40,92 @@ import {
   VectorN
 } from 'n.js';
 
-// 1. Create a 4D scene and camera
 const scene = new Scene(4, 0x0c1017);
-const camera = new PerspectiveCameraND(4, { fov: 48, aspect: window.innerWidth / window.innerHeight });
+const camera = new PerspectiveCameraND(4, {
+  fov: 48,
+  aspect: window.innerWidth / window.innerHeight
+});
 camera.position.set(0, 0, 0, 3.85);
 camera.lookAt(VectorN.zero(4));
 
-// 2. Add N-D lighting
 scene.add(new AmbientLight(4, 0xffffff, 0.35));
 const light = new DirectionalLight(4, 0xffffff, 0.85);
 light.position.set(1, 1.5, 1, 1);
 scene.add(light);
 
-// 3. Build a 4D Tesseract (change 4 -> 5 or 6 for Penteract / Hexeract!)
 const geometry = new HypercubeGeometry(4, 2);
 const mesh = new Mesh(
   geometry,
   new MeshLambertMaterial({ opacity: 0.25, transparent: true, depthCueing: true })
 );
-const edges = new LineSegments(
-  geometry,
-  new LineBasicMaterial({ color: 0xe2e8f0, depthCueing: true })
-);
-mesh.add(edges);
+mesh.add(new LineSegments(geometry, new LineBasicMaterial({ color: 0xe2e8f0, depthCueing: true })));
 scene.add(mesh);
 
-// 4. Render with WebGL2 (or swap in CanvasRenderer with the exact same API)
+// Swap WebGLRenderer for CanvasRenderer with the same API
 const renderer = new WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
 function animate() {
   requestAnimationFrame(animate);
-  mesh.rotateOnPlane(0, 3, 0.01); // XW plane
+  mesh.rotateOnPlane(0, 3, 0.01);  // XW plane
   mesh.rotateOnPlane(1, 2, 0.006); // YZ plane
   renderer.render(scene, camera);
 }
 animate();
 ```
 
-### Hyperplane Slicing Example
+### Hyperplane Slicing
+
+Slice an $N$-D geometry with a hyperplane and optionally reduce the cross-section into an $(N-1)$-D `BufferGeometry`:
 
 ```ts
 import { HypercubeGeometry, Hyperplane, HyperplaneSlicer } from 'n.js';
 
 const tesseract = new HypercubeGeometry(4, 2);
 const hyperplane = Hyperplane.axisAligned(4, 3, 0.25); // w = 0.25
-
-// Reduce a 4D polytope cross-section directly into a 3D BufferGeometry
 const crossSection3D = HyperplaneSlicer.slice(tesseract, hyperplane, {
   reduceDimension: true
 });
 ```
 
----
+## Coming from `three.js`
 
-## Higher Dimensions ($N > 6$)
+| `three.js` (3D) | `n.js` ($N$-D) | Role |
+|---|---|---|
+| `Vector3` / `Matrix4` | `VectorN` / `MatrixN` | $N$-D vectors, homogeneous transforms, `lookAt`, `exp`/`logSO` |
+| `Euler` / `Quaternion` | `PlaneRotationSet` / `RotorN` | Plane rotations across all $\binom{N}{2}$ planes + geodesic `slerp` |
+| `Plane` / `Box3` / `Sphere` | `Hyperplane` / `BoxN` / `SphereN` | $(N-1)$-D hyperplanes and bounding volumes |
+| `Object3D` / `Scene` | `ObjectND` / `Scene` | Hierarchical $N$-D scene graph with `rotateOnPlane(i, j, angle)` |
+| `PerspectiveCamera` / `OrthographicCamera` | `PerspectiveCameraND` / `OrthographicCameraND` | Recursive perspective and orthographic projection to 2D with depth cueing |
+| `BufferGeometry` | `BufferGeometry` | $N$-D vertices, edges, triangulated 2-faces, and optional simplex cells |
+| `MeshLambertMaterial` | `MeshLambertMaterial` | $N$-D diffuse shading + higher-dimensional depth color cueing |
+| — | `HyperplaneSlicer` | Cross-sections of polytopes, triangles, and edges in $\mathbb{R}^N$ or $\mathbb{R}^{N-1}$ |
+| `WebGLRenderer` | `WebGLRenderer` / `CanvasRenderer` | Interchangeable WebGL2 and Canvas 2D renderers |
+| `OrbitControls` | `OrbitControlsND` | Drag for primary planes; `Shift`-drag or right-drag for higher-D planes |
 
-`n.js` is tested end-to-end across **2D through 20D** (math, `RotorN`, `MatrixN`, geometries, `PerspectiveCameraND`, `OrthographicCameraND`, `HyperplaneSlicer`, and rendering):
+Built-in geometries: `HypercubeGeometry`, `SimplexGeometry`, `OrthoplexGeometry`, `HypersphereGeometry`, `HypertorusGeometry`, `AxesHelper`, and `GridGeometry`.
 
-- **`RotorN`** uses exact Clifford algebra $\mathrm{Cl}^+(N, 0)$ multivectors for $N \le 8$ and automatically switches to an $O(N^2)$ $SO(N)$ matrix backend for $N > 8$ with identical API and exact geodesic `slerp`.
-- **`HypersphereGeometry`** automatically switches from a tensor-product hyperspherical lattice ($N \le 5$) to an $O(N^2)$ great-circle geodesic atlas ($N \ge 6$), avoiding exponential $O(k^N)$ blowup.
-- **`SimplexGeometry`**, **`OrthoplexGeometry`**, and **`HypertorusGeometry`** scale polynomially in $N$ (tested up to 20D).
+## Scope & Limits
 
-See [docs/API.md](./docs/API.md) for the complete mathematical and API reference, and [CHANGELOG.md](./CHANGELOG.md) for release notes.
+- **Focused core, not full `three.js`:** includes scene graph, $N$-D math, built-in polytopes, cameras, Lambert/Basic/Line/Point materials, hyperplane slicing, orbit controls, and WebGL2 / Canvas 2D renderers. Does not include textures, PBR materials, shadows, or model loaders.
+- **High-dimensional scaling:** `HypercubeGeometry` has $2^N$ vertices — above 8D, pass `{ includeFaces: false, includeCells: false }` for wireframe rendering, or use polynomial-scaling geometries (`SimplexGeometry`, `OrthoplexGeometry`, `HypersphereGeometry`, `HypertorusGeometry`).
+- **Automatic high-D backends:** `RotorN` switches from Clifford algebra ($N \le 8$) to an $O(N^2)$ $SO(N)$ matrix backend ($N > 8$), and `HypersphereGeometry` switches to a great-circle geodesic atlas ($N \ge 6$), with the same API.
 
----
+See [docs/API.md](./docs/API.md) for the mathematical specification, scaling limits, and renderer interface, and [CHANGELOG.md](./CHANGELOG.md) for release history.
 
-## Development & Packaging
+## Development
 
 ```bash
 npm install
-npm run dev         # Launch interactive 2D–20D browser playground
-npm test            # Run Vitest unit test suite (2D–20D)
-npm run typecheck   # Strict TypeScript check
+npm run dev         # Launch interactive playground
+npm test            # Run Vitest suite
+npm run typecheck   # TypeScript check
 npm run build       # Build library (dist/) and playground (dist-demo/)
-npm run build:lib   # Emit ESM JS + .d.ts declarations to dist/
-npm pack            # Create local release tarball (n.js-0.1.0.tgz)
+npm run build:lib   # Build ESM JS + .d.ts declarations to dist/
+npm pack            # Pack release tarball
 ```
 
-Licensed under [MIT](./LICENSE).
+## License
+
+[MIT](./LICENSE)
