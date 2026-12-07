@@ -26,16 +26,26 @@
 - **For $N > 8$** ($9\text{D}, 10\text{D}, 12\text{D}, 20\text{D}, \dots$): `RotorN` transparently switches to an $O(N^2)$ orthogonal matrix in $SO(N)$ while keeping the exact same public API (`fromPlaneAngle`, `fromUnitVectors`, `multiply`, `reverse`, `rotateVector`, `toMatrix`, `fromMatrix`, `slerp`).
 - `slerp(target, t)`: exact geodesic interpolation $R(t) = R_0 \exp(t \log(R_0^T R_1))$ on $SO(N)$ for all $N \ge 2$.
 
+### Additional Math Primitives
+- **`PlaneRotation` / `PlaneRotationSet`**: represents rotations across all $\binom{N}{2}$ canonical coordinate planes $(i, j)$ (`XY`, `XZ`, `XW`, `ZW`, …).
+- **`Hyperplane`**: $(N-1)$-D hyperplane defined by $n \cdot x + d = 0$ with an intrinsic orthonormal basis for slicing and projection.
+- **`BoxN` / `SphereN`**: axis-aligned bounding hyperbox and bounding hypersphere in $\mathbb{R}^N$.
+
 ---
 
-## 2. Projection & Lighting Pipeline
+## 2. Scene Graph, Projection & Lighting Pipeline
 
-### Recursive Perspective Camera (`PerspectiveCameraND`)
+### Scene Graph & Geometry (`ObjectND`, `Scene`, `BufferGeometry`)
+- `ObjectND` and `Scene` provide a hierarchical $N$-D transform graph with `rotateOnPlane(i, j, angle)`.
+- `BufferGeometry` stores `Float64Array`/`Float32Array` $N$-D vertex positions (`itemSize = N`), 1-skeleton edges, triangulated 2-faces, and optional $k$-simplex cells.
+
+### Cameras (`PerspectiveCameraND`, `OrthographicCameraND`)
 1. World coordinates $p_{\text{world}} \in \mathbb{R}^N$ transform into view space via `camera.matrixWorldInverse`.
 2. **2D ($N = 2$)**: maps directly to NDC with aspect correction and `zoom`.
 3. **3D ($N = 3$)**: exact standard OpenGL / `THREE.PerspectiveCamera` projection.
-4. **$N \ge 4$**: collapses dimensions recursively from $k = N$ down to $k = 3$. Each intermediate stage $k > 3$ projects through an eye at distance $d_k$ (`stageDistance` or `stageDistances[k]`) with scale factor $s_k = \frac{d_k}{\delta_k}$, preserving unit scale at the origin and avoiding exponential shrinkage in 5D–20D.
-5. Simultaneously records signed higher-dimensional depth (`higherDepth`) for **ana/kata depth cueing** (blending `depthFarColor` ↔ `depthNearColor`).
+4. **$N \ge 4$ (`PerspectiveCameraND`)**: collapses dimensions recursively from $k = N$ down to $k = 3$. Each intermediate stage $k > 3$ projects through an eye at distance $d_k$ (`stageDistance` or `stageDistances[k]`) with scale factor $s_k = \frac{d_k}{\delta_k}$, preserving unit scale at the origin and avoiding exponential shrinkage in 5D–20D.
+5. **`OrthographicCameraND`**: arbitrary-dimensional parallel projection with higher-D depth cueing.
+6. Both cameras record signed higher-dimensional depth (`higherDepth`) for **ana/kata depth cueing** (blending `depthFarColor` ↔ `depthNearColor`).
 
 ### $N$-Dimensional Diffuse Shading (`MeshLambertMaterial`)
 - When a geometry supplies $N$-D vertex normals (e.g. `HypersphereGeometry`, `HypertorusGeometry`), `MeshLambertMaterial` evaluates $|n \cdot \hat{L}|$ directly in $\mathbb{R}^N$.
@@ -47,12 +57,14 @@
 
 ## 3. Geometries & Dimensional Scaling
 
+Tested end-to-end across **2D through 20D** (math, `RotorN`, `MatrixN`, geometries, cameras, slicing, and rendering):
+
 | Geometry | Vertices | Edges | High-D Notes ($N \ge 7$) |
 |---|---|---|---|
 | `HypercubeGeometry(dim, size \| opts)` | $2^N$ | $N \cdot 2^{N-1}$ | Pass `{ includeFaces: false, includeCells: false }` above 8D for lightweight wireframes (safe up to 16D). |
 | `SimplexGeometry(dim, radius)` | $N + 1$ | $\binom{N+1}{2}$ | Polynomial in $N$; default 2-faces cap at $N \le 16$, 3-cells at $N \le 10$. |
 | `OrthoplexGeometry(dim, radius)` | $2N$ | $2N(N-1)$ | Polynomial in $N$; default 2-faces cap at $N \le 10$, 3-cells at $N \le 7$. |
-| `HypersphereGeometry(dim, radius \| opts)` | Grid ($N \le 5$) / $O(N^2)$ ($N \ge 6$) | Grid / Great circles | Automatically switches to an $O(N^2)$ great-circle geodesic atlas for $N \ge 6$, avoiding $O(k^N)$ explosion. |
+| `HypersphereGeometry(dim, radius \| opts)` | Grid ($N \le 5$) / $O(N^2)$ ($N \ge 6$) | Grid / Great circles | Automatically switches from a tensor-product hyperspherical lattice ($N \le 5$) to an $O(N^2)$ great-circle geodesic atlas ($N \ge 6$), avoiding $O(k^N)$ explosion. |
 | `HypertorusGeometry(dim, opts)` | $u \times v$ | $2uv$ | 2D circle, 3D torus, 4D Clifford torus $S^1 \times S^1 \subset S^3$, $N \ge 5$ harmonic torus. |
 
 ---
@@ -73,9 +85,9 @@ const slice = HyperplaneSlicer.slice(geometry, hyperplane, {
 
 ---
 
-## 5. Pluggable Renderers
+## 5. Pluggable Renderers & Controls
 
-Both `WebGLRenderer` (WebGL2) and `CanvasRenderer` (Canvas 2D) implement the identical `RendererND` interface:
+Both `WebGLRenderer` (WebGL2 with depth buffer, alpha passes, and round point sprites) and `CanvasRenderer` (zero-dependency Canvas 2D painter's-algorithm renderer) implement the identical `RendererND` interface:
 
 ```ts
 interface RendererND {
@@ -87,3 +99,5 @@ interface RendererND {
   dispose(): void;
 }
 ```
+
+- **`OrbitControlsND`**: interactive camera orbit — primary drag rotates primary planes (`XZ`, `YZ`), `Shift`-drag or right-drag rotates higher-dimensional planes (`XW`, `YW`, …), and scroll zooms.
