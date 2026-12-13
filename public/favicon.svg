@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#162033" />
+      <stop offset="100%" stop-color="#0b0f17" />
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.20" />
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#0c1017" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="s0" gradientUnits="userSpaceOnUse" x1="32.0" y1="33.3" x2="32.0" y2="35.3"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#38bdf8" /></linearGradient>
+    <linearGradient id="s1" gradientUnits="userSpaceOnUse" x1="32.0" y1="19.9" x2="32.0" y2="10.5"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#38bdf8" /></linearGradient>
+    <linearGradient id="s2" gradientUnits="userSpaceOnUse" x1="42.6" y1="37.8" x2="51.9" y2="43.7"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#38bdf8" /></linearGradient>
+    <linearGradient id="s3" gradientUnits="userSpaceOnUse" x1="21.4" y1="37.8" x2="12.1" y2="43.7"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#38bdf8" /></linearGradient>
+    <linearGradient id="s4" gradientUnits="userSpaceOnUse" x1="42.9" y1="23.9" x2="52.9" y2="17.4"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#38bdf8" /></linearGradient>
+    <linearGradient id="s5" gradientUnits="userSpaceOnUse" x1="21.1" y1="23.9" x2="11.1" y2="17.4"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#38bdf8" /></linearGradient>
+    <linearGradient id="s6" gradientUnits="userSpaceOnUse" x1="32.0" y1="42.5" x2="32.0" y2="53.5"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#38bdf8" /></linearGradient>
+    <linearGradient id="s7" gradientUnits="userSpaceOnUse" x1="32.0" y1="28.2" x2="32.0" y2="25.5"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#38bdf8" /></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="#323e54" stroke-width="1.4" />
+  <circle cx="32" cy="32" r="24" fill="url(#glow)" />
+  <g stroke-linecap="round">
+    <line x1="32.0" y1="33.3" x2="32.0" y2="35.3" stroke="url(#s0)" stroke-width="1.65" stroke-opacity="0.88" />
+    <line x1="32.0" y1="35.3" x2="32.0" y2="10.5" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="32.0" y1="35.3" x2="51.9" y2="43.7" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="32.0" y1="35.3" x2="12.1" y2="43.7" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="32.0" y1="33.3" x2="32.0" y2="19.9" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="32.0" y1="19.9" x2="32.0" y2="10.5" stroke="url(#s1)" stroke-width="1.65" stroke-opacity="0.88" />
+    <line x1="32.0" y1="33.3" x2="42.6" y2="37.8" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="32.0" y1="33.3" x2="21.4" y2="37.8" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="42.6" y1="37.8" x2="51.9" y2="43.7" stroke="url(#s2)" stroke-width="1.65" stroke-opacity="0.88" />
+    <line x1="21.4" y1="37.8" x2="12.1" y2="43.7" stroke="url(#s3)" stroke-width="1.65" stroke-opacity="0.88" />
+    <line x1="32.0" y1="10.5" x2="52.9" y2="17.4" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="32.0" y1="10.5" x2="11.1" y2="17.4" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="32.0" y1="19.9" x2="42.9" y2="23.9" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="32.0" y1="19.9" x2="21.1" y2="23.9" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="42.6" y1="37.8" x2="42.9" y2="23.9" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="21.4" y1="37.8" x2="21.1" y2="23.9" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="51.9" y1="43.7" x2="52.9" y2="17.4" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="12.1" y1="43.7" x2="11.1" y2="17.4" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="42.6" y1="37.8" x2="32.0" y2="42.5" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="21.4" y1="37.8" x2="32.0" y2="42.5" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="51.9" y1="43.7" x2="32.0" y2="53.5" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="12.1" y1="43.7" x2="32.0" y2="53.5" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="42.9" y1="23.9" x2="52.9" y2="17.4" stroke="url(#s4)" stroke-width="1.65" stroke-opacity="0.88" />
+    <line x1="21.1" y1="23.9" x2="11.1" y2="17.4" stroke="url(#s5)" stroke-width="1.65" stroke-opacity="0.88" />
+    <line x1="42.9" y1="23.9" x2="32.0" y2="28.2" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="21.1" y1="23.9" x2="32.0" y2="28.2" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="32.0" y1="42.5" x2="32.0" y2="53.5" stroke="url(#s6)" stroke-width="1.65" stroke-opacity="0.88" />
+    <line x1="32.0" y1="42.5" x2="32.0" y2="28.2" stroke="#fbbf24" stroke-width="1.90" stroke-opacity="0.96" />
+    <line x1="52.9" y1="17.4" x2="32.0" y2="25.5" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="11.1" y1="17.4" x2="32.0" y2="25.5" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="32.0" y1="53.5" x2="32.0" y2="25.5" stroke="#38bdf8" stroke-width="2.20" stroke-opacity="0.98" />
+    <line x1="32.0" y1="28.2" x2="32.0" y2="25.5" stroke="url(#s7)" stroke-width="1.65" stroke-opacity="0.88" />
+  </g>
+  <g><circle cx="32.0" cy="35.3" r="1.61" fill="#7dd3fc" /><circle cx="32.0" cy="33.3" r="1.36" fill="#fbbf24" /><circle cx="32.0" cy="10.5" r="1.61" fill="#7dd3fc" /><circle cx="32.0" cy="19.9" r="1.36" fill="#fbbf24" /><circle cx="51.9" cy="43.7" r="1.61" fill="#7dd3fc" /><circle cx="12.1" cy="43.7" r="1.61" fill="#7dd3fc" /><circle cx="42.6" cy="37.8" r="1.36" fill="#fbbf24" /><circle cx="21.4" cy="37.8" r="1.36" fill="#fbbf24" /><circle cx="42.9" cy="23.9" r="1.36" fill="#fbbf24" /><circle cx="21.1" cy="23.9" r="1.36" fill="#fbbf24" /><circle cx="52.9" cy="17.4" r="1.61" fill="#7dd3fc" /><circle cx="11.1" cy="17.4" r="1.61" fill="#7dd3fc" /><circle cx="32.0" cy="42.5" r="1.36" fill="#fbbf24" /><circle cx="32.0" cy="53.5" r="1.61" fill="#7dd3fc" /><circle cx="32.0" cy="28.2" r="1.36" fill="#fbbf24" /><circle cx="32.0" cy="25.5" r="1.61" fill="#7dd3fc" /></g>
+</svg>
